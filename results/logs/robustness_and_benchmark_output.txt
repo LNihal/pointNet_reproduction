@@ -1,4 +1,4 @@
-# Outputs of the Track 3D-1 robustness cells (notebooks/pointnet_modelnet40.ipynb)
+# Outputs of the Track 3D-1 robustness cells (notebooks/pointNet.ipynb)
 
 ## # --- Environment report + load both trained models ---
 python 3.13.18 | torch 2.14.1+cu130 | CUDA 13.0 | cuDNN 92900 | Linux-6.6.159+-x86_64-with-glibc2.39
@@ -15,21 +15,29 @@ Expected: 100% and a difference at floating-point level (~1e-5 or smaller).
 
 ## # --- Test 2: rotation robustness, with vs without T-Net ---
 model                                  none          random Y-axis           random SO(3)
-vanilla (no T-Net)           86.63% ± 0.00%         86.59% ± 0.29%         11.49% ± 0.24%
-full (T-Net)                 87.48% ± 0.00%         87.61% ± 0.18%         10.62% ± 0.43%
+vanilla (no T-Net)           86.55% ± 0.00%         86.09% ± 0.20%         11.44% ± 0.44%
+full (T-Net)                 87.03% ± 0.00%         87.03% ± 0.09%         11.30% ± 0.30%
 (overall accuracy; random tests averaged over 3 seeds)
 
 ## # --- Test 3: point dropout (1024 -> 128 points) ---
 model                           1024             768             512             256             128
-vanilla (no T-Net)     86.63% ±0.0%   85.82% ±0.1%   83.14% ±0.3%   73.85% ±0.4%   56.42% ±0.7%
-full (T-Net)           87.48% ±0.0%   87.26% ±0.1%   85.85% ±0.2%   77.16% ±0.5%   58.56% ±0.2%
+vanilla (no T-Net)     86.55% ±0.0%   85.39% ±0.1%   82.97% ±0.3%   73.51% ±0.1%   56.21% ±0.3%
+full (T-Net)           87.03% ±0.0%   86.48% ±0.2%   83.54% ±0.3%   72.16% ±0.4%   53.69% ±0.5%
 
 ## # --- Diagnostic: is the learned feature transform A2 close to orthogonal? (regularizer stability) ---
-A1: ||I - AA^T||_F mean 66.811 (max 233.850) | singular values min 3.019 median 5.615 max 13.610
-A2: ||I - AA^T||_F mean 0.832 (max 2.279) | singular values min 0.585 median 1.000 max 1.577
+A1: ||I - AA^T||_F mean 51.482 (max 430.855) | singular values min 2.765 median 4.516 max 18.606
+A2: ||I - AA^T||_F mean 0.942 (max 3.070) | singular values min 0.258 median 0.999 max 1.712
 
 ## # --- Cost benchmark: parameters, peak VRAM, latency (compare with Table 6 of the paper) ---
 model                  params  train ms/batch  train VRAM MiB  infer ms/shape  infer VRAM MiB
-vanilla (no T-Net)      0.82M            23.1             686           0.253             345
-full (T-Net)            3.48M            66.0            1312           0.730             367
+vanilla (no T-Net)      0.82M            22.8             749           0.248             408
+full (T-Net)            3.48M            65.6            1391           0.717             430
 (batch 32, 1024 points; the training step = forward + backward + Adam; the benchmark leaves the weights unchanged)
+
+## # --- Summary table for the report (Markdown, paste into report.md) ---
+| Model | Clean | Permuted (same pred.) | Y-rotation | SO(3) | 512 pts | 256 pts | 128 pts |
+|---|---|---|---|---|---|---|---|
+| vanilla (no T-Net) | 86.5 | 100.0% | 86.1 ± 0.2 | 11.4 ± 0.4 | 83.0 ± 0.3 | 73.5 ± 0.1 | 56.2 ± 0.3 |
+| full (T-Net) | 87.0 | 100.0% | 87.0 ± 0.1 | 11.3 ± 0.3 | 83.5 ± 0.3 | 72.2 ± 0.4 | 53.7 ± 0.5 |
+
+Overall accuracy (%), mean ± std over 3 random seeds. Saved: /content/drive/MyDrive/pointNet/checkpoints/robustness_results.json

@@ -1,8 +1,7 @@
 # Environment of the reported runs: Google Colab, Tesla T4, Python 3.13, CUDA 13.0
-torch==2.14.1
-# TODO: pin the versions below with the output of this Colab cell:
-#   !pip freeze | grep -iE "^(numpy|h5py|matplotlib|scikit-learn)=="
-numpy
-h5py
-matplotlib
-scikit-learn
+h5py==3.14.0
+matplotlib==3.10.0
+numpy==2.4.6
+scikit-learn==1.6.1
+scipy==1.16.3
+torch==2.14.1+cu130

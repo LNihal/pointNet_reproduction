@@ -11,12 +11,12 @@ point dropout from 1024 to 128 points.
 
 | Model | Paper overall acc. | Ours | Paper avg. class acc. | Ours |
 |---|---|---|---|---|
-| PointNet vanilla | 87.1 | **86.6** | – | **83.7** |
-| PointNet (T-Nets) | 89.2 | **87.5** | 86.2 | **84.2** |
+| PointNet vanilla | 87.1 | **86.5** | – | **83.9** |
+| PointNet (T-Nets) | 89.2 | **87.0** | 86.2 | **83.8** |
 
 | Robustness (full model) | Clean | Permuted | Y-rotation | SO(3) | 512 pts | 128 pts |
 |---|---|---|---|---|---|---|
-| Overall acc. (%) | 87.5 | 100 % same predictions | 87.6 | 10.6 | 85.9 | 58.6 |
+| Overall acc. (%) | 87.0 | 100 % same predictions | 87.0 | 11.3 | 83.5 | 53.7 |
 
 All tables, logs and figures are in [`results/`](results/README.md); the analysis is in the report.
 
@@ -25,7 +25,7 @@ All tables, logs and figures are in [`results/`](results/README.md); the analysi
 ```
 ├── README.md
 ├── requirements.txt
-├── notebook
+├── notebooks/pointNet.ipynb          # all code, with saved outputs
 ├── results/                           # tables, figures, training logs, error log
 └── report.pdf                         # reproducibility report
 ```
@@ -34,14 +34,14 @@ All code is in the notebook; there is no separate `src/`.
 
 ## Environment
 
-- Google Colab, NVIDIA Tesla T4 (15 GB), Python 3.13, PyTorch 2.14.1 + CUDA 13.0, cuDNN 9.2x.
+- Google Colab, NVIDIA Tesla T4 (15 GB), Python 3.13.18, PyTorch 2.14.1 + CUDA 13.0, cuDNN 9.29.
 - Package versions: [`requirements.txt`](requirements.txt).
 - The notebook stores data and checkpoints on Google Drive under `MyDrive/pointNet/` so that training
   resumes after a Colab disconnection.
 
 ## How to reproduce
 
-1. Open `notebooks/pointnet_modelnet40.ipynb` in Colab and select a GPU runtime.
+1. Open `notebooks/pointNet.ipynb` in Colab and select a GPU runtime.
 2. Run the setup cell: it mounts Google Drive and selects the GPU.
 3. Run the **Download Data** cell. It downloads the pre-sampled HDF5 release of ModelNet40
    (415 MB, from a Hugging Face mirror) into `MyDrive/pointNet/data/`:
@@ -61,7 +61,7 @@ All code is in the notebook; there is no separate `src/`.
 7. Run the **Robustness test** cells (about 1-2 min): permutation, rotation, dropout, orthogonality of
    the feature transform, cost benchmark. Results are saved to `checkpoints/robustness_results.json`.
 8. Run the **Visualizing results** cells (`VIS_RUN` selects the model): example predictions, per-class
-   accuracy, confusion matrix, and the paper's Figs. 7, 19 and 20.
+   accuracy, confusion matrix, and the paper's Fig. 7 (critical points and upper-bound shapes).
 
 Training hyperparameters (from the paper, completed with the official code): Adam lr 0.001 (β₁ = 0.9),
 batch 32, lr halved every 20 epochs down to 1e-5, batch-norm momentum 0.5 → 0.01, dropout 0.3,
@@ -79,7 +79,7 @@ random up-axis rotation + Gaussian jitter σ = 0.02, regularizer weight 0.001 on
 
 Checkpoints are not stored in this repository (size limit).
 - Vanilla: (https://drive.google.com/file/d/1B13IZdL-KBFNyacUlIsiL-jw4vgKtOyy/view?usp=drive_link)
-- Full: _link to `full_seed0.pt` on Google Drive_ (TODO)
+- Full: (https://drive.google.com/file/d/1r1Z93eiEU5iBhcfRp78C5L738h_u_RhZ/view?usp=drive_link)
 
 ## Reference
 
