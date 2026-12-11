@@ -1,0 +1,35 @@
+# Outputs of the Track 3D-1 robustness cells (notebooks/pointnet_modelnet40.ipynb)
+
+## # --- Environment report + load both trained models ---
+python 3.13.18 | torch 2.14.1+cu130 | CUDA 13.0 | cuDNN 92900 | Linux-6.6.159+-x86_64-with-glibc2.39
+GPU: Tesla T4 | VRAM 14.6 GiB
+loaded vanilla_seed0: epoch 249 | 0.82M parameters
+loaded full_seed0: epoch 249 | 3.48M parameters
+
+## # --- Test 1: permutation invariance ---
+model                 same prediction   max |logit diff|
+vanilla (no T-Net)           100.00%           0.00e+00
+full (T-Net)                 100.00%           0.00e+00
+
+Expected: 100% and a difference at floating-point level (~1e-5 or smaller).
+
+## # --- Test 2: rotation robustness, with vs without T-Net ---
+model                                  none          random Y-axis           random SO(3)
+vanilla (no T-Net)           86.63% ± 0.00%         86.59% ± 0.29%         11.49% ± 0.24%
+full (T-Net)                 87.48% ± 0.00%         87.61% ± 0.18%         10.62% ± 0.43%
+(overall accuracy; random tests averaged over 3 seeds)
+
+## # --- Test 3: point dropout (1024 -> 128 points) ---
+model                           1024             768             512             256             128
+vanilla (no T-Net)     86.63% ±0.0%   85.82% ±0.1%   83.14% ±0.3%   73.85% ±0.4%   56.42% ±0.7%
+full (T-Net)           87.48% ±0.0%   87.26% ±0.1%   85.85% ±0.2%   77.16% ±0.5%   58.56% ±0.2%
+
+## # --- Diagnostic: is the learned feature transform A2 close to orthogonal? (regularizer stability) ---
+A1: ||I - AA^T||_F mean 66.811 (max 233.850) | singular values min 3.019 median 5.615 max 13.610
+A2: ||I - AA^T||_F mean 0.832 (max 2.279) | singular values min 0.585 median 1.000 max 1.577
+
+## # --- Cost benchmark: parameters, peak VRAM, latency (compare with Table 6 of the paper) ---
+model                  params  train ms/batch  train VRAM MiB  infer ms/shape  infer VRAM MiB
+vanilla (no T-Net)      0.82M            23.1             686           0.253             345
+full (T-Net)            3.48M            66.0            1312           0.730             367
+(batch 32, 1024 points; the training step = forward + backward + Adam; the benchmark leaves the weights unchanged)
